@@ -61,6 +61,8 @@ fi
 
 # Angular CLI completion (only if ng is installed; after NVM so it's on PATH)
 if command -v ng &> /dev/null; then
+  # compinit is turbo-loaded by zinit, so compdef may not exist yet
+  (( $+functions[compdef] )) || { autoload -Uz compinit && compinit -C }
   source <(ng completion script)
 fi
 
