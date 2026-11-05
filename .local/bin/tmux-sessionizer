@@ -46,7 +46,6 @@ if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
     tmux new-session -ds "$dotfiles_name" -c "$HOME/.dotfiles"
     setup_layout_nvim_split "$dotfiles_name" "$HOME/.dotfiles"
     tmux new-session -ds "$home_name" -c "$HOME"
-    setup_layout_nvim_split "$home_name" "$HOME"
 fi
 
 if ! tmux has-session -t="$selected_name" 2>/dev/null; then
