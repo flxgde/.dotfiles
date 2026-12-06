@@ -77,6 +77,11 @@ configreload-widget() {
 zle -N configreload-widget
 bindkey '\ep' configreload-widget
 
+# ssh-agent: unter Linux den systemd-User-Socket nutzen, unter macOS macht das launchd selbst
+if [[ "$OSTYPE" == linux* && -z "$SSH_AUTH_SOCK" && -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]]; then
+  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+fi
+
 
 # ── sdkman ─────────────────────────────────
 export SDKMAN_DIR="$HOME/.sdkman"
