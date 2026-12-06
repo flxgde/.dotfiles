@@ -2,7 +2,7 @@
 # Print tmux sessions separated by spaces, highlighting the current one.
 # Consumed by tmux status-right: `#(~/.local/bin/tmux-session-list)`.
 # Home and dotfiles are pinned to prefix+q / prefix+w (see tmux.conf) and
-# shown with those labels instead of a number.
+# shown as 🏠 / 💻 instead of a number.
 #
 # Sessions with a live Claude Code pane get a status icon: 🤖 while it's
 # working, 💤 once it's waiting on you — see claude-tmux-status, wired up
@@ -51,13 +51,15 @@ claude_icon_for() {
   printf '%s' "${parts[@]}"
 }
 
+# Label is "<key>:<name>"; home/dotfiles pass just an emoji instead, since
+# their q/w keys are fixed.
 print_session() {
   local label=$1 s=$2 icon
   icon=$(claude_icon_for "$s")
   if [ "$s" = "$current" ]; then
-    printf '#[fg=blue,bold][%s:%s%s]#[default] ' "$label" "$s" "$icon"
+    printf '#[fg=blue,bold][%s%s]#[default] ' "$label" "$icon"
   else
-    printf '#[fg=brightblack][%s:%s%s]#[default] ' "$label" "$s" "$icon"
+    printf '#[fg=brightblack][%s%s]#[default] ' "$label" "$icon"
   fi
 }
 
@@ -71,13 +73,13 @@ has_session() {
   return 1
 }
 
-has_session "$HOME_NAME" && print_session q "$HOME_NAME"
-has_session "$DOTFILES_NAME" && print_session w "$DOTFILES_NAME"
+has_session "$HOME_NAME" && print_session "🏠" "$HOME_NAME"
+has_session "$DOTFILES_NAME" && print_session "💻" "$DOTFILES_NAME"
 
 i=1
 while read -r s; do
   [ "$s" = "$HOME_NAME" ] && continue
   [ "$s" = "$DOTFILES_NAME" ] && continue
-  print_session "$i" "$s"
+  print_session "$i:$s" "$s"
   i=$((i + 1))
 done <<<"$sessions"

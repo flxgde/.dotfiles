@@ -9,7 +9,7 @@ session_windows="$2"
 window_panes="$3"
 pane_id="$4"
 
-HOME_SESSION="flxg"
+HOME_SESSION=$(basename "$HOME" | tr . _)
 
 if [[ "$session_windows" -ne 1 || "$window_panes" -ne 1 ]]; then
     tmux kill-pane -t "$pane_id"

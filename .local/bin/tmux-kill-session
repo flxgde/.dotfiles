@@ -2,7 +2,7 @@
 # Kill the current session and land on home instead of whatever session
 # tmux would otherwise fall back to. Invoked by prefix+X in tmux.conf.
 
-HOME_SESSION="flxg"
+HOME_SESSION=$(basename "$HOME" | tr . _)
 current=$1
 
 if [[ "$current" == "$HOME_SESSION" ]]; then
