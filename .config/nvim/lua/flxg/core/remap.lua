@@ -79,6 +79,7 @@ end, { desc = "Close quickfix" })
 keymap.set("n", "<leader>bd", "<cmd>bd<CR>", { desc = "Close buffer" })
 
 keymap.set("n", "<leader>rc", vim.flxg.run_line, { desc = "Run current line as shell command" })
+keymap.set({ "n", "v" }, "<leader>ro", vim.flxg.run_line_as_comment, { desc = "Run line(s) as shell command, insert output as comment" })
 
 keymap.set("n", "-", "<CMD>Oil --float<CR>", { desc = "Open parent directory" })
 

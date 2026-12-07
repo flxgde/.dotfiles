@@ -9,6 +9,26 @@ t() {
   fi
 }
 
+# tmux-sessionizer in the current directory. `-c` also kills the session
+# you were just in (after switching away from it, so it's safe to kill).
+# `-p` prompts for a layout preset; without it, the new session is blank.
+ts() {
+  local old_session sessionizer_args=()
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      -c) old_session=$(tmux display-message -p '#S' 2>/dev/null) ;;
+      -p) sessionizer_args+=(-p) ;;
+    esac
+  done
+
+  ~/.local/bin/tmux-sessionizer "${sessionizer_args[@]}" "$PWD"
+
+  if [[ -n "$old_session" ]]; then
+    tmux kill-session -t "$old_session"
+  fi
+}
+
 # Nvim shortcut: `n` with no args opens cwd, otherwise passes args through
 n() {
   if [ "$#" -eq 0 ]; then

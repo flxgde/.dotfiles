@@ -41,3 +41,5 @@ alias vim='nvim'
 if [[ "$(uname -s)" == "Darwin" ]]; then
   alias idea='open -na "/Applications/IntelliJ IDEA.app" --args'
 fi
+
+alias run16='/Users/flxg/Work/X/provisioning/images/prom-awx-ee/run.sh'

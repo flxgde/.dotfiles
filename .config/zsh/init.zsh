@@ -60,6 +60,8 @@ if [[ $(uname) != "Darwin" ]] && [[ -n "$NVM_DIR" ]]; then
 fi
 
 # Angular CLI completion (only if ng is installed; after NVM so it's on PATH)
+# compdef isn't defined until compinit runs (zinit defers that via turbo-mode
+# above), so make sure it's loaded before sourcing ng's completion script.
 if command -v ng &> /dev/null; then
   # compinit is turbo-loaded by zinit, so compdef may not exist yet
   (( $+functions[compdef] )) || { autoload -Uz compinit && compinit -C }

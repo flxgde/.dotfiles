@@ -1,5 +1,5 @@
 # PATH
-export PATH="$HOME/.rd/bin:$PATH"
+[[ -d "$HOME/.rd/bin" ]] && export PATH="$HOME/.rd/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
 # Editor

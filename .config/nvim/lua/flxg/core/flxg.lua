@@ -122,3 +122,95 @@ function vim.flxg.run_line()
   vim.bo.bufhidden = 'wipe'
   vim.api.nvim_buf_set_lines(0, 0, -1, false, output)
 end
+
+-- Returns the exact visually selected text as a list of lines, plus the
+-- (1-indexed) last buffer row the selection touches.
+local function visual_selected_text(mode)
+  local start_pos = vim.fn.getpos("'<")
+  local end_pos = vim.fn.getpos("'>")
+  local start_row, start_col = start_pos[2], start_pos[3]
+  local end_row, end_col = end_pos[2], end_pos[3]
+
+  if start_row > end_row or (start_row == end_row and start_col > end_col) then
+    start_row, end_row = end_row, start_row
+    start_col, end_col = end_col, start_col
+  end
+
+  if mode == 'V' then -- linewise: whole lines
+    return vim.api.nvim_buf_get_lines(0, start_row - 1, end_row, false), end_row
+  end
+
+  if mode == '\22' then -- blockwise: same column range on every row
+    local lo_col, hi_col = math.min(start_col, end_col), math.max(start_col, end_col)
+    local lines = {}
+    for row = start_row, end_row do
+      local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1] or ''
+      table.insert(lines, line:sub(lo_col, hi_col))
+    end
+    return lines, end_row
+  end
+
+  -- charwise: exact text, works for a partial single line or a span across lines
+  local last_line = vim.api.nvim_buf_get_lines(0, end_row - 1, end_row, false)[1] or ''
+  local clamped_end_col = math.min(end_col, #last_line)
+  return vim.api.nvim_buf_get_text(0, start_row - 1, start_col - 1, end_row - 1, clamped_end_col, {}), end_row
+end
+
+-- Runs the current line (normal mode) or the exact visual selection
+-- (charwise/linewise/blockwise) as a single shell script, then inserts the
+-- output after it as comments using the buffer's commentstring, including a
+-- "$ ..." line showing exactly what was executed. The block is wrapped in
+-- blank lines so it forms its own paragraph (select/delete with vap/dap).
+function vim.flxg.run_line_as_comment()
+  local mode = vim.fn.mode()
+  local cmd_lines, end_line
+
+  if mode == 'v' or mode == 'V' or mode == '\22' then
+    vim.cmd('normal! \27') -- leave visual mode so '< '> marks are set
+    cmd_lines, end_line = visual_selected_text(mode)
+  else
+    local lnum = vim.fn.line('.')
+    cmd_lines = {}
+    while true do
+      local line = vim.fn.getline(lnum)
+      if line:sub(-1) == '\\' then
+        table.insert(cmd_lines, line:sub(1, -2))
+        lnum = lnum + 1
+      else
+        table.insert(cmd_lines, line)
+        break
+      end
+    end
+    end_line = lnum
+  end
+
+  local cmd = table.concat(cmd_lines, '\n')
+
+  local uv = vim.uv or vim.loop
+  local start_time = uv.hrtime()
+  local output = vim.fn.systemlist(cmd)
+  local elapsed_ms = math.floor((uv.hrtime() - start_time) / 1e6)
+
+  local commentstring = vim.bo.commentstring
+  if commentstring == '' then
+    commentstring = '# %s'
+  end
+
+  local header = commentstring:format(os.date('%Y-%m-%d %H:%M:%S') .. ' executed in ' .. elapsed_ms .. 'ms')
+
+  local commented = {}
+  local prev_line = vim.api.nvim_buf_get_lines(0, end_line - 1, end_line, false)[1] or ''
+  if not prev_line:match('^%s*$') then
+    table.insert(commented, '')
+  end
+  table.insert(commented, header)
+  for _, line in ipairs(cmd_lines) do
+    table.insert(commented, commentstring:format('$ ' .. line))
+  end
+  for _, line in ipairs(output) do
+    table.insert(commented, commentstring:format(line))
+  end
+  table.insert(commented, '')
+
+  vim.api.nvim_buf_set_lines(0, end_line, end_line, false, commented)
+end

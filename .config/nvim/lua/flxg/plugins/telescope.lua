@@ -57,9 +57,11 @@ return {
     -- previous search) and makes the first <BS> wipe it in one go, as long as
     -- the prompt hasn't been touched yet; afterwards <BS> behaves normally.
     local last_grep_search = ""
-    local function live_grep_prefilled(default_text)
+    local function live_grep_prefilled(default_text, opts)
+      opts = opts or {}
       builtin.live_grep({
         default_text = default_text,
+        glob_pattern = opts.glob_pattern,
         attach_mappings = function(prompt_bufnr, map)
           local picker = action_state.get_current_picker(prompt_bufnr)
           vim.api.nvim_create_autocmd("BufWinLeave", {
@@ -127,6 +129,20 @@ return {
     keymap.set("v", "<leader>fs", function()
       live_grep_prefilled(get_visual_selection())
     end, { desc = "Find selected text in cwd" })
+    keymap.set("n", "<leader>fS", function()
+      local glob = vim.fn.input("Glob: ")
+      if glob == "" then
+        return
+      end
+      live_grep_prefilled(last_grep_search, { glob_pattern = glob })
+    end, { desc = "Find string in cwd matching glob" })
+    keymap.set("v", "<leader>fS", function()
+      local glob = vim.fn.input("Glob: ")
+      if glob == "" then
+        return
+      end
+      live_grep_prefilled(get_visual_selection(), { glob_pattern = glob })
+    end, { desc = "Find selected text in cwd matching glob" })
     keymap.set("n", "<leader>fc", "<cmd>Telescope grep_string<cr>", { desc = "Find string under cursor in cwd" })
     keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Telescope buffers" })
     keymap.set("n", "<leader>ft", "<cmd>TodoTelescope<cr>", { desc = "Find todos" })

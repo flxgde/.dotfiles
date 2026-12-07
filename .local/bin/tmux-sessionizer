@@ -2,6 +2,12 @@
 
 source "$HOME/.local/bin/tmux-layout-presets"
 
+prompt_layout=false
+if [[ $1 == "-p" ]]; then
+    prompt_layout=true
+    shift
+fi
+
 if [[ $# -eq 1 ]]; then
     selected=$1
 else
@@ -11,8 +17,41 @@ else
 
     Z_DIRS=$(zoxide query -l 2>/dev/null)
 
-    selected=$(printf "%s\n%s\n" "$Z_DIRS" "$STATIC_DIRS" \
-        | awk '!seen[$0]++' \
+    # ~/.tmux-sessionizer-excludes: one glob pattern per line, matched
+    # against the full path (e.g. ~/Work/X/* excludes everything under
+    # that dir, recursively — "*" matches across "/" in bash's [[ == ]]
+    # pattern matching, unlike filesystem globbing). Not version
+    # controlled: it's for personal/temporary exclusions (e.g. hiding a
+    # client's repos for a day) that shouldn't ship to other machines.
+    EXCLUDES_FILE="$HOME/.tmux-sessionizer-excludes"
+    exclude_patterns=()
+    if [[ -f "$EXCLUDES_FILE" ]]; then
+        while IFS= read -r pattern; do
+            [[ -z "$pattern" || "$pattern" == \#* ]] && continue
+            exclude_patterns+=("${pattern/#\~/$HOME}")
+        done <"$EXCLUDES_FILE"
+    fi
+
+    is_excluded() {
+        local dir=$1 pattern
+        for pattern in "${exclude_patterns[@]}"; do
+            [[ $dir == $pattern ]] && return 0
+        done
+        return 1
+    }
+
+    ALL_DIRS=$(printf "%s\n%s\n" "$Z_DIRS" "$STATIC_DIRS" | awk '!seen[$0]++')
+    if [[ ${#exclude_patterns[@]} -gt 0 ]]; then
+        FILTERED_DIRS=""
+        while IFS= read -r dir; do
+            [[ -z "$dir" ]] && continue
+            is_excluded "$dir" && continue
+            FILTERED_DIRS+="$dir"$'\n'
+        done <<<"$ALL_DIRS"
+        ALL_DIRS=$FILTERED_DIRS
+    fi
+
+    selected=$(printf '%s' "$ALL_DIRS" \
         | fzf \
             --reverse \
             --color="header:italic,border:#908caa,pointer:#9ccfd8,marker:#eb6f92" \
@@ -50,7 +89,11 @@ fi
 
 if ! tmux has-session -t="$selected_name" 2>/dev/null; then
     tmux new-session -ds "$selected_name" -c "$selected"
-    apply_layout_preset "$(choose_layout_preset)" "$selected_name" "$selected"
+    if [[ $prompt_layout == true ]]; then
+        apply_layout_preset "$(choose_layout_preset)" "$selected_name" "$selected"
+    else
+        apply_layout_preset "blank" "$selected_name" "$selected"
+    fi
 fi
 
 if [[ -z $TMUX ]]; then

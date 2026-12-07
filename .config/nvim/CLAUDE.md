@@ -53,6 +53,7 @@ Multi-module Maven/Gradle projects supported via `nvim-jdtls`. Project root dete
 | `<leader>ff` | Find files |
 | `<leader>fg` | Git files |
 | `<leader>fs` | Live grep |
+| `<leader>fS` | Live grep scoped to a glob pattern (prompts for glob) |
 | `<leader>a` | Add to harpoon |
 | `<C-e>` | Harpoon menu |
 | `<C-1>` – `<C-5>` | Harpoon slots 1-5 |
