@@ -18,7 +18,7 @@ Supported OS families: `Archlinux`, `Darwin`.
 | `browser.yml`  | firefox, brave or chrome (`-e browser=brave`) + set as default   |
 | `neovim.yml`   | neovim + tree-sitter CLI + Node.js/npm (for Mason) + config symlink |
 | `hyprland.yml` | hyprland configs (symlink-only — the CachyOS Hyprland edition installs hyprland; Linux-only, guarded so it's a no-op elsewhere) |
-| `claude.yml`   | Claude Code tmux-status hooks, merged into ~/.claude/settings.json |
+| `claude.yml`   | Claude Code tmux-status hooks + default settings, merged into ~/.claude/settings.json; standard plugins |
 
 > **Run `backup.yml` first** before any concern playbook when you're
 > migrating an existing machine — concern playbooks will replace real
@@ -53,7 +53,7 @@ ansible-playbook browser.yml -K -e browser=brave    # brave + set as default bro
 ansible-playbook browser.yml -K -e browser=chrome   # chrome (Chromium on Arch) + set as default
 ansible-playbook neovim.yml -K                      # neovim + tree-sitter CLI + Node.js/npm + config
 ansible-playbook hyprland.yml                       # hypr config symlinks (Linux only)
-ansible-playbook claude.yml                         # Claude Code hooks/statusline + ~/.local/bin scripts
+ansible-playbook claude.yml                         # Claude Code hooks/statusline/plugins + ~/.local/bin scripts
 ```
 
 After switching terminal or browser on Hyprland, run `hyprctl reload` so

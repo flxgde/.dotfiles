@@ -1,0 +1,8 @@
+---
+# Plugins installed on every machine. marketplace = GitHub repo of the
+# marketplace; it is added on first install (user scope).
+claude_plugins:
+  - { name: superpowers, marketplace: anthropics/claude-plugins-official }
+  - { name: ponytail, marketplace: DietrichGebert/ponytail }
+  - { name: caveman, marketplace: JuliusBrussee/caveman }
+  - { name: unslop, marketplace: heydamir/unslop }

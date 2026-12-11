@@ -7,3 +7,7 @@ done
 # Optional per-machine overrides
 [[ -r ~/.aliases ]] && source ~/.aliases
 
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+export SDKMAN_DIR="/home/flxg/.sdkman"
+[[ -s "/home/flxg/.sdkman/bin/sdkman-init.sh" ]] && source "/home/flxg/.sdkman/bin/sdkman-init.sh"

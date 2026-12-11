@@ -4,6 +4,15 @@ Merges the dotfiles-managed Claude Code hooks (`files/hooks.json`) into
 `~/.claude/settings.json`, additively — anything else already in that
 file (theme, plugins, other hooks, ...) is left untouched.
 
+Also:
+
+- `files/settings.json`: default settings (theme, tui, pluginConfigs).
+  Only keys missing in `settings.json` are added; existing values win.
+- `claude_plugins` (`defaults/main.yml`): plugins installed via
+  `claude plugin install <name> --marketplace <repo>` (adds the
+  marketplace on first use). Already installed plugins are skipped; the
+  whole step is skipped while `~/.local/bin/claude` doesn't exist.
+
 ## Why not a symlink
 
 `~/.claude/settings.json` is rewritten live by Claude Code itself

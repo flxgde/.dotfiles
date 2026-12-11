@@ -6,7 +6,7 @@
     state: directory
     mode: "0755"
 
-- name: Merge dotfiles-managed Claude Code hooks and statusLine into settings.json
+- name: Merge dotfiles-managed Claude Code hooks, statusLine and defaults into settings.json
   become: false
   ansible.builtin.command:
     cmd: >-
@@ -14,5 +14,26 @@
       {{ role_path }}/files/hooks.json
       {{ ansible_facts['env']['HOME'] }}/.claude/settings.json
       --statusline "bash {{ ansible_facts['env']['HOME'] }}/.local/bin/claude-statusline"
+      --defaults {{ role_path }}/files/settings.json
   register: claude_hooks_merge
   changed_when: "claude_hooks_merge.stdout.strip() == 'changed'"
+
+# Plugins via the claude CLI (adds the marketplace on first use). Skipped
+# when claude is not installed yet; already installed plugins are left alone.
+- name: Install Claude Code plugins
+  become: false
+  ansible.builtin.shell:
+    cmd: >-
+      python3 -c 'import json,sys; p=json.load(open(sys.argv[1])).get("plugins",{});
+      sys.exit(0 if any(k.startswith(sys.argv[2]+"@") for k in p) else 1)'
+      ~/.claude/plugins/installed_plugins.json {{ item.name | quote }} 2>/dev/null
+      && echo unchanged
+      || {{ claude_bin }} plugin install {{ item.name | quote }} --marketplace {{ item.marketplace | quote }}
+  register: claude_plugin_install
+  changed_when: "'unchanged' not in claude_plugin_install.stdout"
+  loop: "{{ claude_plugins }}"
+  loop_control:
+    label: "{{ item.name }}"
+  vars:
+    claude_bin: "{{ ansible_facts['env']['HOME'] }}/.local/bin/claude"
+  when: (ansible_facts['env']['HOME'] ~ '/.local/bin/claude') is exists

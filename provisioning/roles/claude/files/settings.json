@@ -1,0 +1,12 @@
+{
+  "theme": "dark",
+  "tui": "fullscreen",
+  "pluginConfigs": {
+    "ponytail@ponytail": {
+      "options": {
+        "ledger": true,
+        "sendNames": true
+      }
+    }
+  }
+}

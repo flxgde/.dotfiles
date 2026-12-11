@@ -10,7 +10,7 @@ require("config.decorations")
 require("config.variables")
 
 -- Override CachyOS defaults (read by config.binds etc., so set before loading them).
-TERMINAL = "ghostty"
+TERMINAL = "kitty"
 BROWSER  = "firefox"
 MONITOR1 = "DP-1"
 MONITOR2 = "DP-2"
